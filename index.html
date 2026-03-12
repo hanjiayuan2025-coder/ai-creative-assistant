@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 创作助手 | Text-to-Image + 微信推送</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <div class="badge">🎨 AI Art Creator</div>
+            <h1>AI 创作助手</h1>
+            <p class="subtitle">输入一句话 → AI 生成画作 → 一键推送微信群</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Config Panel -->
+        <section class="card" id="config-card">
+            <div class="card-header">
+                <h2>⚙️ API 配置</h2>
+                <button class="btn-small" onclick="toggleConfig()">收起 ▲</button>
+            </div>
+            <div id="config-body">
+                <div class="config-grid">
+                    <div class="form-group">
+                        <label>LLM 模型（Prompt 优化）</label>
+                        <select id="llm-model">
+                            <option value="openai">OpenAI GPT-4o</option>
+                            <option value="deepseek">DeepSeek V3</option>
+                        </select>
+                        <input type="password" id="llm-key" placeholder="LLM API Key" style="margin-top:8px">
+                    </div>
+                    <div class="form-group">
+                        <label>图片生成</label>
+                        <select id="img-model">
+                            <option value="dall-e-3">DALL·E 3</option>
+                            <option value="dall-e-2">DALL·E 2</option>
+                        </select>
+                        <input type="password" id="img-key" placeholder="OpenAI API Key（用于 DALL·E）"
+                            style="margin-top:8px">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>🔗 企业微信 Webhook URL（可选）</label>
+                        <input type="text" id="webhook-url"
+                            placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxx">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Create Section -->
+        <section class="card">
+            <div class="card-header">
+                <h2>✨ 开始创作</h2>
+            </div>
+            <div class="create-area">
+                <div class="form-group">
+                    <label>💬 描述你想要的画面</label>
+                    <div class="input-row">
+                        <textarea id="user-input" rows="3" placeholder="例如：一只穿着宇航服的猫在月球上弹吉他，背景是蓝色地球"></textarea>
+                    </div>
+                </div>
+                <div class="style-tags">
+                    <span class="tag" onclick="addStyle('赛博朋克风格')">🌃 赛博朋克</span>
+                    <span class="tag" onclick="addStyle('水彩画风格')">🎨 水彩画</span>
+                    <span class="tag" onclick="addStyle('浮世绘风格')">🏯 浮世绘</span>
+                    <span class="tag" onclick="addStyle('像素艺术风格')">👾 像素风</span>
+                    <span class="tag" onclick="addStyle('油画风格，伦勃朗光影')">🖼️ 油画</span>
+                    <span class="tag" onclick="addStyle('3D渲染，C4D风格')">💎 3D渲染</span>
+                    <span class="tag" onclick="addStyle('动漫插画风格')">🎌 动漫</span>
+                    <span class="tag" onclick="addStyle('写实摄影风格，8K')">📷 写实</span>
+                </div>
+                <button class="btn btn-primary btn-lg" id="generate-btn" onclick="generate()">
+                    <span class="btn-text">🚀 生成画作</span>
+                    <span class="btn-loading hidden"><span class="spinner"></span> 创作中...</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Optimized Prompt -->
+        <section class="card hidden" id="prompt-card">
+            <div class="card-header">
+                <h2>🧠 优化后的 Prompt</h2>
+            </div>
+            <div class="optimized-prompt" id="optimized-prompt"></div>
+        </section>
+
+        <!-- Result Section -->
+        <section class="card hidden" id="result-card">
+            <div class="card-header">
+                <h2>🎨 生成结果</h2>
+                <div class="result-actions">
+                    <button class="btn-small" onclick="downloadImage()">💾 下载</button>
+                    <button class="btn-small" onclick="regenerate()">🔄 重新生成</button>
+                    <button class="btn-small btn-wechat" onclick="pushToWechat()">📤 推送微信群</button>
+                </div>
+            </div>
+            <div class="image-container">
+                <img id="result-image" src="" alt="AI 生成的画作">
+            </div>
+            <div id="push-status" class="push-status hidden"></div>
+        </section>
+
+        <!-- History -->
+        <section class="card" id="history-card">
+            <div class="card-header">
+                <h2>📜 创作历史</h2>
+            </div>
+            <div class="history-grid" id="history-grid">
+                <div class="history-empty">暂无创作记录，开始你的第一幅作品吧！</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Built with ❤️ by <a href="https://github.com/hanjiayuan2025-coder"
+                    target="_blank">hanjiayuan2025-coder</a> · Powered by DALL·E + GPT</p>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+
+</html>
