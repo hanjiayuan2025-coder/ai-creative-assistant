@@ -1,9 +1,56 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = __dirname;
 loadEnvFile(path.join(ROOT, '.env'));
+
+// ─── Auth Config ───
+const AUTH_PASSWORD = process.env.AUTH_PASSWORD || 'demo123';
+const AUTH_SECRET = process.env.AUTH_SECRET || 'ai-creative-secret-2026';
+const sessions = new Map(); // token -> { created, user }
+
+function generateToken() {
+    const raw = AUTH_SECRET + Date.now() + Math.random();
+    return crypto.createHash('sha256').update(raw).digest('hex').slice(0, 48);
+}
+
+function verifyToken(req) {
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    if (!token || !sessions.has(token)) return null;
+    const session = sessions.get(token);
+    // 24h expiry
+    if (Date.now() - session.created > 24 * 60 * 60 * 1000) {
+        sessions.delete(token);
+        return null;
+    }
+    return session;
+}
+
+// ─── History Storage ───
+const DATA_DIR = path.join(ROOT, 'data');
+const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
+const MAX_HISTORY = 100;
+
+function ensureDataDir() {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+function readHistory() {
+    ensureDataDir();
+    if (!fs.existsSync(HISTORY_FILE)) return [];
+    try {
+        return JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+    } catch { return []; }
+}
+
+function writeHistory(records) {
+    ensureDataDir();
+    const trimmed = records.slice(0, MAX_HISTORY);
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify(trimmed, null, 2), 'utf8');
+}
 
 const PORT = Number(process.env.PORT || 4173);
 
@@ -266,6 +313,57 @@ async function handlePushProxy(req, res) {
     });
 }
 
+// ─── Auth Handlers ───
+function handleLogin(req, res) {
+    return readBody(req).then(body => {
+        const password = (body.password || '').trim();
+        if (!password) return sendJson(res, 400, { error: '请输入密码' });
+        if (password !== AUTH_PASSWORD) return sendJson(res, 401, { error: '密码错误' });
+
+        const token = generateToken();
+        sessions.set(token, { created: Date.now(), user: 'creator' });
+        return sendJson(res, 200, { token, user: 'creator' });
+    });
+}
+
+function handleAuthMe(req, res) {
+    const session = verifyToken(req);
+    if (!session) return sendJson(res, 401, { error: '未登录或登录已过期' });
+    return sendJson(res, 200, { user: session.user });
+}
+
+// ─── History Handlers ───
+function handleGetHistory(req, res) {
+    const session = verifyToken(req);
+    if (!session) return sendJson(res, 401, { error: '请先登录' });
+    const records = readHistory();
+    return sendJson(res, 200, { records });
+}
+
+async function handlePostHistory(req, res) {
+    const session = verifyToken(req);
+    if (!session) return sendJson(res, 401, { error: '请先登录' });
+
+    const body = await readBody(req);
+    const { input, prompt, image } = body;
+    if (!input && !prompt) return sendJson(res, 400, { error: '缺少创作内容' });
+
+    const record = {
+        id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2),
+        input: input || '',
+        prompt: prompt || '',
+        image: image || '',
+        time: new Date().toISOString(),
+        user: session.user
+    };
+
+    const records = readHistory();
+    records.unshift(record);
+    writeHistory(records);
+
+    return sendJson(res, 200, { success: true, record });
+}
+
 function handleHealth(res) {
     return sendJson(res, 200, {
         ok: true,
@@ -299,6 +397,19 @@ const server = http.createServer(async (req, res) => {
 
         if (req.url === '/api/health' && req.method === 'GET') {
             return handleHealth(res);
+        }
+
+        if (req.url === '/api/auth/login' && req.method === 'POST') {
+            return await handleLogin(req, res);
+        }
+        if (req.url === '/api/auth/me' && req.method === 'GET') {
+            return handleAuthMe(req, res);
+        }
+        if (req.url === '/api/history' && req.method === 'GET') {
+            return handleGetHistory(req, res);
+        }
+        if (req.url === '/api/history' && req.method === 'POST') {
+            return await handlePostHistory(req, res);
         }
 
         if (req.url === '/api/prompt' && req.method === 'POST') {

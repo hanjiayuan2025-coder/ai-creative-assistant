@@ -12,6 +12,23 @@
 </head>
 
 <body>
+    <!-- Login Modal -->
+    <div class="login-overlay" id="login-overlay">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="brand-logo"></div>
+                <h2>AI 创作助手</h2>
+                <p>输入密码进入工作台</p>
+            </div>
+            <div class="login-form">
+                <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password">
+                <div class="login-error hidden" id="login-error"></div>
+                <button class="login-btn" id="login-btn" onclick="doLogin()">登录</button>
+            </div>
+            <p class="login-hint">Demo 密码：demo123</p>
+        </div>
+    </div>
+
     <div class="dashboard-shell">
         <aside class="sidebar">
             <div class="sidebar-top">
@@ -69,7 +86,9 @@
                     <strong>AI 创作助手</strong>
                 </div>
                 <div class="topbar-actions">
+                    <span class="user-status" id="user-status"></span>
                     <button class="ghost-btn" type="button" onclick="document.getElementById('config-card').scrollIntoView({behavior:'smooth', block:'start'})">模型配置</button>
+                    <button class="ghost-btn logout-btn" type="button" id="logout-btn" onclick="doLogout()">登出</button>
                     <button class="share-btn" type="button">分享</button>
                 </div>
             </header>

@@ -5,14 +5,142 @@
 const API_ENDPOINTS = {
     prompt: '/api/prompt',
     generate: '/api/generate',
-    push: '/api/push'
+    push: '/api/push',
+    login: '/api/auth/login',
+    me: '/api/auth/me',
+    history: '/api/history'
 };
+
+// ─── Auth Module ───
+let authToken = localStorage.getItem('auth_token') || '';
+
+async function initAuth() {
+    if (!authToken) {
+        showLoginOverlay();
+        return;
+    }
+    // Verify existing token
+    try {
+        const res = await fetch(API_ENDPOINTS.me, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            hideLoginOverlay();
+            updateUserStatus(data.user);
+            await loadCloudHistory();
+        } else {
+            authToken = '';
+            localStorage.removeItem('auth_token');
+            showLoginOverlay();
+        }
+    } catch {
+        // Server offline, allow local mode
+        hideLoginOverlay();
+        updateUserStatus('离线模式');
+    }
+}
+
+async function doLogin() {
+    const passwordEl = document.getElementById('login-password');
+    const errorEl = document.getElementById('login-error');
+    const password = passwordEl.value.trim();
+    if (!password) {
+        errorEl.textContent = '请输入密码';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    const btn = document.getElementById('login-btn');
+    btn.textContent = '登录中...';
+    btn.disabled = true;
+
+    try {
+        const res = await fetch(API_ENDPOINTS.login, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            authToken = data.token;
+            localStorage.setItem('auth_token', authToken);
+            hideLoginOverlay();
+            updateUserStatus(data.user);
+            showToast('✅ 登录成功', 'success');
+            await loadCloudHistory();
+        } else {
+            errorEl.textContent = data.error || '登录失败';
+            errorEl.classList.remove('hidden');
+        }
+    } catch {
+        errorEl.textContent = '服务器连接失败';
+        errorEl.classList.remove('hidden');
+    } finally {
+        btn.textContent = '登录';
+        btn.disabled = false;
+    }
+}
+
+function doLogout() {
+    authToken = '';
+    localStorage.removeItem('auth_token');
+    showLoginOverlay();
+    showToast('已登出', 'success');
+}
+
+function showLoginOverlay() {
+    document.getElementById('login-overlay').classList.remove('hidden');
+}
+
+function hideLoginOverlay() {
+    document.getElementById('login-overlay').classList.add('hidden');
+}
+
+function updateUserStatus(user) {
+    const el = document.getElementById('user-status');
+    if (el) el.textContent = user ? `👤 ${user}` : '';
+}
+
+async function loadCloudHistory() {
+    if (!authToken) return;
+    try {
+        const res = await fetch(API_ENDPOINTS.history, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data.records && data.records.length > 0) {
+                history = data.records;
+                localStorage.setItem('art_history', JSON.stringify(history));
+                renderHistory();
+            }
+        }
+    } catch { /* use local fallback */ }
+}
+
+async function syncToCloud(item) {
+    if (!authToken) return;
+    try {
+        await fetch(API_ENDPOINTS.history, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+            },
+            body: JSON.stringify(item)
+        });
+    } catch { /* silent fail */ }
+}
+
+// ─── History & Init ───
 let history = JSON.parse(localStorage.getItem('art_history') || '[]');
 let activeHistoryIndex = -1;
 renderHistory();
 updateCanvasState();
 bindShortcuts();
 setStageStatus('idle', '等待创作', '先输入一句中文描述，系统会先优化 Prompt，再生成作品。');
+initAuth(); // Check auth on load
 
 // --- Config Toggle ---
 function toggleConfig(evt) {
@@ -77,6 +205,7 @@ async function generate() {
         if (history.length > 20) history.pop();
         localStorage.setItem('art_history', JSON.stringify(history));
         renderHistory();
+        syncToCloud(item); //  Cloud sync
 
         setStageStatus('success', '创作完成', '结果已生成并写入最近作品，你可以下载、重生成或推送到群。');
         showToast('✅ 创作完成！', 'success');
@@ -127,6 +256,7 @@ async function generateFromPrompt() {
         if (history.length > 20) history.pop();
         localStorage.setItem('art_history', JSON.stringify(history));
         renderHistory();
+        syncToCloud(item); //  Cloud sync
 
         setStageStatus('success', '按编辑版 Prompt 生成完成', '你刚刚验证了 Prompt 二次编辑链路，这更像真实创作工作流。');
         document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -373,6 +503,15 @@ function bindShortcuts() {
         if ((evt.metaKey || evt.ctrlKey) && evt.key === 'Enter') {
             evt.preventDefault();
             generateFromPrompt();
+        }
+    });
+
+    // Login Enter key
+    const loginInput = document.getElementById('login-password');
+    loginInput?.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Enter') {
+            evt.preventDefault();
+            doLogin();
         }
     });
 }

@@ -15,3 +15,7 @@ services:
         sync: false
       - key: WECHAT_WEBHOOK_URL
         sync: false
+      - key: AUTH_PASSWORD
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
