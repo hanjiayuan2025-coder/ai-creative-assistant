@@ -1,0 +1,77 @@
+AI 创作助手 · progress.txt
+Last updated: 2026-03-16
+
+[当前状态]
+- 项目是一个 static-first 的 AI 创作工作台 demo，已补最小 Node 代理层。
+- 已具备：中文描述输入、风格标签、Prompt 优化、图片生成、结果展示、下载、企业微信群推送、本地历史记录。
+- 页面已经重做为更接近 Lovable 风格的 dashboard/workspace 形态。
+- 当前代码主文件是 index.html / style.css / script.js / server.js。
+
+[已完成]
+1. 完成产品级首页重构，界面从普通工具页升级为 dashboard 展示版。
+2. 修复配置收起逻辑和风格标签输入拼接逻辑。
+3. 增加结果态与空态切换逻辑。
+4. 建立文档栈：
+   - PRD.md
+   - APP_FLOW.md
+   - TECH_STACK.md
+   - FRONTEND_GUIDELINES.md
+   - BACKEND_STRUCTURE.md
+   - IMPLEMENTATION_PLAN.md
+   - CLAUDE.md
+   - lessons.md
+   - START_HERE.md
+5. 增加仓库护栏：
+   - .gitignore
+   - .cursor/rules/project-system.mdc
+6. 完成 Phase 1.1 - 1.4：
+   - 校验主路径交互
+   - 增加状态条，补齐空状态 / 错误状态 / 加载状态
+   - 优化历史记录回看体验（高亮、时间、回填）
+   - 支持 Prompt 可编辑后二次生成
+7. 用 Playwright mock 跑通一次完整 smoke test：
+   - 正常生成
+   - 编辑 Prompt 再生成
+   - 历史记录回看
+8. 完成 Phase 1.5 - 1.6：
+   - 移动端布局压缩，保留主路径，减少侧栏噪音
+   - 增加作品集展示说明区和一键复制讲稿
+9. 重新跑通 smoke test，并补了移动端截图验证
+10. 完成 Phase 2.1 - 2.3：
+   - 选择最小 Node HTTP 作为后端承载方式
+   - 增加 `/api/prompt` 同源代理
+   - 增加 `/api/generate` 同源代理
+   - 前端主流程改走同源 API，不再直连第三方 Prompt / 生图接口
+   - 配置区文案调整为“本地覆盖 key”，服务端环境变量优先
+11. 完成 Phase 2.4 - 2.6：
+   - 增加 `/api/push` 同源代理，微信群推送不再由前端直接请求 webhook
+   - `server.js` 支持读取本地 `.env`
+   - 新增 `.env.example`
+   - 新增 `render.yaml` 作为部署配置
+   - README 和结构文档同步到“本地 env + Render 部署”的真实状态
+12. 完成 Phase 2.7：
+   - 基于当前本地 Node 服务拉起公网预览隧道
+   - 已验证公网 URL 可以返回页面内容
+   - 当前公开预览为 tunnel 方案，可演示但不是永久托管
+
+[当前已知问题 / 风险]
+1. 历史记录只存在 localStorage，换设备即丢失。
+2. 当前公开 URL 基于 tunnel，会随本地进程结束而失效，不是长期托管。
+3. 当前代理层还没有统一日志、限流和失败重试。
+4. 历史记录还不支持搜索、筛选和删除。
+5. 分享按钮目前仍是展示型按钮，还没有真实分享动作。
+
+[下一步推荐]
+优先顺序：
+1. 如果要长期稳定访问，把 Render 正式托管跑起来
+2. Phase 3：做认证和云端历史
+3. 再考虑模板系统和多模型路由
+
+[下一次会话建议从这里开始]
+- 先读 CLAUDE.md、lessons.md、PRD.md。
+- 若要正式长期上线，先把 Render 托管跑起来；否则直接进入 Phase 3。
+
+[不要做的事]
+- 不要直接重构成 Next.js。
+- 不要在还没做后端代理前宣称它是“生产可用产品”。
+- 不要在没有改文档的情况下大改架构。

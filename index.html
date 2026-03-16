@@ -4,127 +4,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 创作助手 | Text-to-Image + 微信推送</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
+    <title>AI 创作助手 | Creative Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <header class="hero">
-        <div class="hero-bg"></div>
-        <div class="container hero-content">
-            <div class="badge">🎨 AI Art Creator</div>
-            <h1>AI 创作助手</h1>
-            <p class="subtitle">输入一句话 → AI 生成画作 → 一键推送微信群</p>
-        </div>
-    </header>
+    <div class="dashboard-shell">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-logo"></div>
+                    <div>
+                        <h1>AI 创作助手</h1>
+                        <p>Creative Dashboard</p>
+                    </div>
+                </div>
 
-    <main class="container">
-        <!-- Config Panel -->
-        <section class="card" id="config-card">
-            <div class="card-header">
-                <h2>⚙️ API 配置</h2>
-                <button class="btn-small" onclick="toggleConfig()">收起 ▲</button>
-            </div>
-            <div id="config-body">
-                <div class="config-grid">
-                    <div class="form-group">
-                        <label>LLM 模型（Prompt 优化）</label>
-                        <select id="llm-model">
-                            <option value="openai">OpenAI GPT-4o</option>
-                            <option value="deepseek">DeepSeek V3</option>
-                        </select>
-                        <input type="password" id="llm-key" placeholder="LLM API Key" style="margin-top:8px">
-                    </div>
-                    <div class="form-group">
-                        <label>图片生成</label>
-                        <select id="img-model">
-                            <option value="dall-e-3">DALL·E 3</option>
-                            <option value="dall-e-2">DALL·E 2</option>
-                        </select>
-                        <input type="password" id="img-key" placeholder="OpenAI API Key（用于 DALL·E）"
-                            style="margin-top:8px">
-                    </div>
-                    <div class="form-group full-width">
-                        <label>🔗 企业微信 Webhook URL（可选）</label>
-                        <input type="text" id="webhook-url"
-                            placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxx">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Create Section -->
-        <section class="card">
-            <div class="card-header">
-                <h2>✨ 开始创作</h2>
-            </div>
-            <div class="create-area">
-                <div class="form-group">
-                    <label>💬 描述你想要的画面</label>
-                    <div class="input-row">
-                        <textarea id="user-input" rows="3" placeholder="例如：一只穿着宇航服的猫在月球上弹吉他，背景是蓝色地球"></textarea>
-                    </div>
-                </div>
-                <div class="style-tags">
-                    <span class="tag" onclick="addStyle('赛博朋克风格')">🌃 赛博朋克</span>
-                    <span class="tag" onclick="addStyle('水彩画风格')">🎨 水彩画</span>
-                    <span class="tag" onclick="addStyle('浮世绘风格')">🏯 浮世绘</span>
-                    <span class="tag" onclick="addStyle('像素艺术风格')">👾 像素风</span>
-                    <span class="tag" onclick="addStyle('油画风格，伦勃朗光影')">🖼️ 油画</span>
-                    <span class="tag" onclick="addStyle('3D渲染，C4D风格')">💎 3D渲染</span>
-                    <span class="tag" onclick="addStyle('动漫插画风格')">🎌 动漫</span>
-                    <span class="tag" onclick="addStyle('写实摄影风格，8K')">📷 写实</span>
-                </div>
-                <button class="btn btn-primary btn-lg" id="generate-btn" onclick="generate()">
-                    <span class="btn-text">🚀 生成画作</span>
-                    <span class="btn-loading hidden"><span class="spinner"></span> 创作中...</span>
+                <button class="workspace-switch" type="button">
+                    <span class="workspace-avatar">韩</span>
+                    <span>韩佳元的工作台</span>
+                    <span class="workspace-arrow">⌄</span>
                 </button>
-            </div>
-        </section>
 
-        <!-- Optimized Prompt -->
-        <section class="card hidden" id="prompt-card">
-            <div class="card-header">
-                <h2>🧠 优化后的 Prompt</h2>
+                <nav class="nav">
+                    <button class="nav-link active" type="button" onclick="scrollToTop()">Home</button>
+                    <button class="nav-link" type="button" onclick="scrollToSection('history-panel')">历史记录</button>
+                    <button class="nav-link" type="button" onclick="scrollToSection('config-card')">设置</button>
+                </nav>
             </div>
-            <div class="optimized-prompt" id="optimized-prompt"></div>
-        </section>
 
-        <!-- Result Section -->
-        <section class="card hidden" id="result-card">
-            <div class="card-header">
-                <h2>🎨 生成结果</h2>
-                <div class="result-actions">
-                    <button class="btn-small" onclick="downloadImage()">💾 下载</button>
-                    <button class="btn-small" onclick="regenerate()">🔄 重新生成</button>
-                    <button class="btn-small btn-wechat" onclick="pushToWechat()">📤 推送微信群</button>
+            <div class="sidebar-section sidebar-projects">
+                <span class="sidebar-label">Projects</span>
+                <button class="project-link active" type="button">AI 创作助手 · Showcase</button>
+                <button class="project-link" type="button">Creative Portfolio Showcase</button>
+            </div>
+
+            <div class="sidebar-section sidebar-recents">
+                <span class="sidebar-label">Recents</span>
+                <div class="recent-note">
+                    <p>最近一次生成的作品会自动沉淀到下方内容区，便于你在作品集里展示“创意到分发”的完整链路。</p>
                 </div>
             </div>
-            <div class="image-container">
-                <img id="result-image" src="" alt="AI 生成的画作">
-            </div>
-            <div id="push-status" class="push-status hidden"></div>
-        </section>
 
-        <!-- History -->
-        <section class="card" id="history-card">
-            <div class="card-header">
-                <h2>📜 创作历史</h2>
+            <div class="sidebar-bottom">
+                <div class="sidebar-card">
+                    <strong>作品集亮点</strong>
+                    <p>把 AI 生图做成更像 SaaS 产品的工作台，而不是普通工具页。</p>
+                </div>
+                <div class="sidebar-card">
+                    <strong>展示重点</strong>
+                    <p>输入、Prompt 优化、生图和微信群分发，都在一页里完成。</p>
+                </div>
             </div>
-            <div class="history-grid" id="history-grid">
-                <div class="history-empty">暂无创作记录，开始你的第一幅作品吧！</div>
-            </div>
-        </section>
-    </main>
+        </aside>
 
-    <footer>
-        <div class="container">
-            <p>Built with ❤️ by <a href="https://github.com/hanjiayuan2025-coder"
-                    target="_blank">hanjiayuan2025-coder</a> · Powered by DALL·E + GPT</p>
-        </div>
-    </footer>
+        <main class="main">
+            <header class="topbar">
+                <div class="breadcrumbs">
+                    <span>我的项目</span>
+                    <span>/</span>
+                    <strong>AI 创作助手</strong>
+                </div>
+                <div class="topbar-actions">
+                    <button class="ghost-btn" type="button" onclick="document.getElementById('config-card').scrollIntoView({behavior:'smooth', block:'start'})">模型配置</button>
+                    <button class="share-btn" type="button">分享</button>
+                </div>
+            </header>
+
+            <section class="hero-stage">
+                <div class="gradient-backdrop">
+                    <div class="orb orb-blue"></div>
+                    <div class="orb orb-pink"></div>
+                    <div class="orb orb-violet"></div>
+                    <div class="orb orb-warm"></div>
+                </div>
+
+                <div class="hero-center">
+                    <div class="hero-copy">
+                        <span class="eyebrow">AI Creative Workflow</span>
+                        <h2><span>Ready to create,</span><strong>韩佳元？</strong></h2>
+                        <p>输入一句中文描述，系统会自动优化 Prompt、生成图像，并把结果沉淀成可分享、可展示的作品流。</p>
+                    </div>
+
+                    <div class="composer-shell">
+                        <textarea id="user-input" rows="3" placeholder="描述你想要的画面，例如：一只穿着宇航服的猫，在月球上弹吉他，远处是蓝色地球，电影海报风格。"></textarea>
+                        <div class="composer-actions">
+                            <button class="icon-action" type="button" aria-label="更多">＋</button>
+                            <div class="composer-tools">
+                                <button class="mini-icon" type="button" aria-label="评论">◌</button>
+                                <button class="mini-icon" type="button" aria-label="语音">⌁</button>
+                                <button class="generate-btn" id="generate-btn" onclick="generate()">
+                                    <span class="btn-text">生成</span>
+                                    <span class="btn-loading hidden"><span class="spinner"></span> 创作中...</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="style-tags">
+                        <span class="tag" onclick="addStyle('赛博朋克风格')">赛博朋克</span>
+                        <span class="tag" onclick="addStyle('水彩画风格')">水彩</span>
+                        <span class="tag" onclick="addStyle('浮世绘风格')">浮世绘</span>
+                        <span class="tag" onclick="addStyle('像素艺术风格')">像素</span>
+                        <span class="tag" onclick="addStyle('油画风格，伦勃朗光影')">油画</span>
+                        <span class="tag" onclick="addStyle('3D渲染，C4D风格')">3D 渲染</span>
+                        <span class="tag" onclick="addStyle('动漫插画风格')">动漫</span>
+                        <span class="tag" onclick="addStyle('写实摄影风格，8K')">写实</span>
+                    </div>
+
+                    <div class="state-strip" id="stage-status" data-state="idle">
+                        <span class="state-dot" id="stage-status-dot"></span>
+                        <div class="state-copy">
+                            <strong id="stage-status-title">等待创作</strong>
+                            <p id="stage-status-text">先输入一句中文描述，系统会先优化 Prompt，再生成作品。</p>
+                        </div>
+                    </div>
+
+                    <div class="canvas-empty" id="canvas-empty">
+                        <span>还没有生成作品，先从一句灵感开始。</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-deck">
+                <div class="deck-head">
+                    <div class="deck-tabs">
+                        <button class="deck-tab active" type="button" onclick="scrollToSection('history-panel')">Recently viewed</button>
+                        <button class="deck-tab" type="button" onclick="scrollToSection('prompt-card')">Prompt</button>
+                        <button class="deck-tab" type="button" onclick="scrollToSection('result-card')">Output</button>
+                        <button class="deck-tab" type="button" onclick="scrollToSection('config-card')">Settings</button>
+                    </div>
+                    <button class="browse-btn" type="button">Browse all →</button>
+                </div>
+
+                <div class="content-grid">
+                    <section class="panel prompt-card hidden" id="prompt-card">
+                        <div class="panel-head">
+                            <span>优化后的 Prompt</span>
+                            <div class="result-actions">
+                                <button class="tool-btn" onclick="copyPrompt()">复制 Prompt</button>
+                                <button class="tool-btn" onclick="generateFromPrompt()">按编辑版重生成</button>
+                            </div>
+                        </div>
+                        <p class="panel-tip">这里的 Prompt 可以直接改。改完后点“按编辑版重生成”，不会再次走 LLM 优化。</p>
+                        <textarea class="optimized-prompt-input" id="optimized-prompt" rows="6"
+                            placeholder="生成后，这里会出现优化后的 Prompt。你可以继续手动修改它。"></textarea>
+                    </section>
+
+                    <section class="panel result-card hidden" id="result-card">
+                        <div class="panel-head">
+                            <span>生成结果</span>
+                            <div class="result-actions">
+                                <button class="tool-btn" onclick="downloadImage()">下载</button>
+                                <button class="tool-btn" onclick="regenerate()">重生成</button>
+                                <button class="tool-btn tool-btn-wechat" onclick="pushToWechat()">推送到群</button>
+                            </div>
+                        </div>
+                        <div class="result-layout">
+                            <div class="image-frame">
+                                <img id="result-image" src="" alt="AI 生成的画作">
+                            </div>
+                            <div class="result-copy">
+                                <span class="eyebrow">Output Note</span>
+                                <h3>结果可继续分发，不止停留在生成完成</h3>
+                                <p>这张图既可以作为演示输出，也可以直接走企业微信群 webhook，体现完整的工作流闭环。</p>
+                                <div id="push-status" class="push-status hidden"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel config-card" id="config-card">
+                        <div class="panel-head">
+                            <span>模型配置</span>
+                            <button class="collapse-btn" onclick="toggleConfig(event)">收起</button>
+                        </div>
+                        <div id="config-body">
+                            <div class="form-group">
+                                <label>LLM 模型</label>
+                                <select id="llm-model">
+                                    <option value="openai">OpenAI GPT-4o</option>
+                                    <option value="deepseek">DeepSeek V3</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>图片生成</label>
+                                <select id="img-model">
+                                    <option value="dall-e-3">DALL·E 3</option>
+                                    <option value="dall-e-2">DALL·E 2</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>LLM API Key（可选，本地覆盖）</label>
+                                <input type="password" id="llm-key" placeholder="留空则优先使用服务端环境变量">
+                            </div>
+
+                            <div class="form-group">
+                                <label>图片 API Key（可选，本地覆盖）</label>
+                                <input type="password" id="img-key" placeholder="留空则优先使用服务端环境变量">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Webhook URL（可选，本地覆盖）</label>
+                                <input type="text" id="webhook-url" placeholder="留空则优先使用服务端环境变量中的企业微信 webhook">
+                            </div>
+
+                            <p class="panel-tip">当前 Prompt 优化、图片生成和微信群推送都已优先走同源 `/api` 代理；这里的 key / webhook 只作为本地覆盖输入，不再必须长期暴露在前端。</p>
+                        </div>
+                    </section>
+
+                    <section class="panel history-panel" id="history-panel">
+                        <div class="panel-head">
+                            <span>最近作品</span>
+                        </div>
+                        <div class="history-grid" id="history-grid"></div>
+                    </section>
+
+                    <section class="panel insight-panel">
+                        <div class="panel-head">
+                            <span>为什么这页更适合作品集</span>
+                        </div>
+                        <div class="insight-list">
+                            <div class="insight-item">
+                                <strong>更像真实产品</strong>
+                                <p>左侧导航 + 中央创作区 + 下沉内容区，更接近 SaaS dashboard 的结构。</p>
+                            </div>
+                            <div class="insight-item">
+                                <strong>重点在工作流</strong>
+                                <p>展示输入、Prompt 优化、生图和分发，而不是只展示一个 API 表单。</p>
+                            </div>
+                            <div class="insight-item">
+                                <strong>适合截图讲故事</strong>
+                                <p>首屏高级感更强，拿去做作品集封面和 case 展示更合适。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel showcase-panel" id="showcase-panel">
+                        <div class="panel-head">
+                            <span>作品集展示说明</span>
+                            <button class="browse-btn" type="button" onclick="copyShowcaseText()">复制讲稿</button>
+                        </div>
+                        <p class="panel-tip">这一块不是给用户看的功能说明，而是给你在作品集或面试里直接讲项目时用的结构化表达。</p>
+                        <div class="showcase-grid" id="showcase-copy-source">
+                            <article class="showcase-card">
+                                <strong>项目定位</strong>
+                                <p>一个面向内容创作者和运营场景的 AI 创作工作台，把“中文描述 -> Prompt 优化 -> 生图 -> 分发”压缩到一页。</p>
+                            </article>
+                            <article class="showcase-card">
+                                <strong>核心用户</strong>
+                                <p>不会写复杂 Prompt、但又需要快速产出封面图、活动图和社群素材的内容运营、自媒体和个人创作者。</p>
+                            </article>
+                            <article class="showcase-card">
+                                <strong>关键路径</strong>
+                                <p>输入一句话描述，系统自动优化 Prompt，生成图像后支持下载、重生成，以及通过企业微信群 webhook 直接分发。</p>
+                            </article>
+                            <article class="showcase-card">
+                                <strong>产品亮点</strong>
+                                <p>不是单点生图页，而是一个更像真实产品 dashboard 的工作流页面，强调从创意输入到结果沉淀的闭环。</p>
+                            </article>
+                            <article class="showcase-card">
+                                <strong>当前边界</strong>
+                                <p>当前版本是 static-first demo，适合展示和验证主流程；生产级安全、用户体系和云端持久化放在后续阶段。</p>
+                            </article>
+                            <article class="showcase-card">
+                                <strong>下一步方向</strong>
+                                <p>后端代理、部署配置、云端历史记录和用户认证，让它从作品集 demo 逐步演进成轻量产品。</p>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
     <script src="script.js"></script>
 </body>
 

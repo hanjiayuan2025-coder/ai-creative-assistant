@@ -1,0 +1,52 @@
+---
+description: Project operating rules for ai-creative-assistant
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# ai-creative-assistant project rules
+
+Before making changes, read:
+
+- `CLAUDE.md`
+- `progress.txt`
+- `lessons.md`
+
+Project mode:
+
+- Static-first
+- Do not migrate to React / Next.js unless explicitly approved
+- Do not add unapproved dependencies
+
+Do not break these DOM ids:
+
+- `user-input`
+- `generate-btn`
+- `llm-model`
+- `img-model`
+- `llm-key`
+- `img-key`
+- `webhook-url`
+- `prompt-card`
+- `optimized-prompt`
+- `result-card`
+- `result-image`
+- `push-status`
+- `history-grid`
+- `config-card`
+- `config-body`
+- `canvas-empty`
+
+When a change is complete:
+
+1. Verify the main flow still works
+2. Update `progress.txt`
+3. If a new repeated mistake was discovered, update `lessons.md`
+
+Priority order:
+
+1. Keep the main user flow working
+2. Keep the UI polished and coherent
+3. Keep the code understandable
+4. Do not increase architecture complexity without approval
